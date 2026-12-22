@@ -1,0 +1,5 @@
+# Takes the place of FasterMP's stock `weapons` resource. The folder must keep
+# this name: only a resource called `weapons` may hand out a gun.
+description = "Everyone gets a pistol, and nothing else"
+version = "1.0.0"
+client_scripts = ["client.luau"]

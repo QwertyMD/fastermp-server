@@ -43,25 +43,16 @@ html, body {
   color: rgba(255, 255, 255, 0.86);
 }
 
-#row {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 14px;
+#timer {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffb86b;
 }
 
-#row strong { color: #7ee787; }
-#timer { color: #ffb86b; }
-
-#crew, #you {
+#crew {
   margin-top: 8px;
   font-size: 13px;
-  line-height: 1.4;
   color: rgba(255, 255, 255, 0.78);
   overflow-wrap: anywhere;
 }
-
-#you { color: #f5c542; font-weight: 700; }

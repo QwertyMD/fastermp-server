@@ -1,13 +1,13 @@
 #!/bin/sh
 # Install this repo's FasterMP server customization into an existing server folder.
 #
-# Copies server.toml, resources/heist and resources/qwerty-core from this repo
+# Copies server.toml and resources/{heist,qwerty-core,weapons} from this repo
 # into the target FasterMP server folder. Anything replaced is first moved/copied
 # into a timestamped backup folder inside the target:
 #   .fastermp-backup-YYYYMMDD-HHMMSS/
 #
-# Never touches sixm-server.key, sixm-server.cert, admins.txt, bans, or any
-# stock resource. Refuses to run unless the target looks like a FasterMP server
+# `weapons` takes the place of the stock resource of that name. Never touches
+# sixm-server.key, sixm-server.cert, admins.txt, bans, or other stock resources. Refuses to run unless the target looks like a FasterMP server
 # folder (sixm-server.exe, sixm-server, start.bat or server.toml present),
 # unless --force is given.
 #
@@ -49,7 +49,8 @@ repo_root=$(dirname -- "$script_dir")
 # --- Validate source -------------------------------------------------------
 for path in "$repo_root/server.toml" \
             "$repo_root/resources/heist" \
-            "$repo_root/resources/qwerty-core"; do
+            "$repo_root/resources/qwerty-core" \
+            "$repo_root/resources/weapons"; do
     if [ ! -e "$path" ]; then
         echo "Missing in this repo: $path" >&2
         exit 1
@@ -92,7 +93,7 @@ if [ -e "$target_root/server.toml" ]; then
     cp -p "$target_root/server.toml" "$backup_root/server.toml"
     backed_up="$backed_up server.toml"
 fi
-for name in heist qwerty-core; do
+for name in heist qwerty-core weapons; do
     if [ -e "$target_root/resources/$name" ]; then
         mkdir -p "$backup_root/resources"
         mv "$target_root/resources/$name" "$backup_root/resources/$name"
@@ -114,11 +115,13 @@ fi
 mkdir -p "$target_root/resources"
 cp -R "$repo_root/resources/heist" "$target_root/resources/heist"
 cp -R "$repo_root/resources/qwerty-core" "$target_root/resources/qwerty-core"
+cp -R "$repo_root/resources/weapons" "$target_root/resources/weapons"
 
 echo "Installed into: $target_root"
 echo "  server.toml"
 echo "  resources/heist"
 echo "  resources/qwerty-core"
+echo "  resources/weapons"
 if [ -n "$backed_up" ]; then
     echo "Backed up replaced files to: $backup_root"
     for item in $backed_up; do
@@ -127,7 +130,7 @@ if [ -n "$backed_up" ]; then
 else
     echo "Nothing replaced; no backup needed."
 fi
-echo "Untouched: sixm-server.key, sixm-server.cert, admins.txt, bans, stock resources."
+echo "Untouched: sixm-server.key, sixm-server.cert, admins.txt, bans, other stock resources."
 if [ ! -e "$target_root/resources/chat" ]; then
     echo ""
     echo "WARNING: no stock resources found (resources/chat missing)."
@@ -140,9 +143,9 @@ fi
 echo ""
 echo "Next steps:"
 echo "  1. Start the server (./sixm-server, or start.bat on Windows) in $target_root"
-echo "  2. In the server console: resources   (heist + qwerty-core should be running)"
-echo "     Added while it was already running? refresh, then: start heist / start qwerty-core"
+echo "  2. In the server console: resources   (heist, qwerty-core and weapons should be running)"
+echo "     Added while it was already running? refresh, then start each one"
 echo "  3. Join once yourself in Free Roam, then in the console: players, admin add #<your id>"
-echo "  4. Mark a bank in game: /heistbank create medium <name> at the entrance, /heistbank vault <name> inside"
+echo "  4. Mark a bank in game: /heistbank create <name> at the entrance, /heistbank vault <name> inside"
 echo "  5. Invite friends: type invite in the console, send them the connect line (docs/REMOTE_PLAY.md)"
-echo "  6. Heist: /heist banks, /heist create <bank>, /heist invite <id>, /heist ready, /heist start"
+echo "  6. Heist: press E at the bank entrance; friends press E there to join"

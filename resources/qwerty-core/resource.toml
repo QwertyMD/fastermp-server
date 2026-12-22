@@ -1,5 +1,7 @@
-description = "Welcome notice, server info and rules commands"
-version = "1.0.0"
+description = "Welcome, character choice, server info and rules"
+version = "2.0.0"
 autostart = true
-server_scripts = ["server.luau"]
-client_scripts = ["client.luau"]
+server_scripts = ["characters.luau", "server.luau"]
+client_scripts = ["characters.luau", "client.luau"]
+ui_page = "ui/index.html"
+files = ["ui/index.html", "ui/main.css", "ui/main.js"]

@@ -42,6 +42,7 @@ end
 
 net.on("heist:banks", function(list)
 	banks = type(list) == "table" and list or {}
+	for _, bank in ipairs(banks) do bank.ready_at = now() + (bank.cooldown_left or 0) end
 	refresh_marks()
 end)
 
@@ -63,9 +64,8 @@ on("tick", function()
 		local entrance_id = "heist-entrance-" .. bank.id
 		local vault_id = "heist-vault-" .. bank.id
 		if dist(pos, bank.entrance) <= 25 then
-			local text = bank.cooldown_left and bank.cooldown_left > 0
-				and (bank.name .. " - cooldown")
-				or ("Press E - Heist: " .. bank.name)
+			local text = now() < bank.ready_at and (bank.name .. " - just robbed")
+				or ("Press E - Rob " .. bank.name)
 			pcall(label.set, entrance_id, {
 				x = bank.entrance.x, y = bank.entrance.y, z = bank.entrance.z,
 				text = text, range = 25,
@@ -79,11 +79,8 @@ on("tick", function()
 			})
 			shown[vault_id] = true
 		end
-		if dist(pos, bank.entrance) <= CFG.entrance_radius + 2
-			or dist(pos, bank.vault) <= CFG.vault_radius + 2 then
-			if input and input.pressed and input.pressed("e") then
-				net.emit("heist:interact")
-			end
+		if dist(pos, bank.entrance) <= CFG.entrance_radius and input.pressed("e") then
+			net.emit("heist:interact")
 		end
 	end
 	for id in pairs(labels) do

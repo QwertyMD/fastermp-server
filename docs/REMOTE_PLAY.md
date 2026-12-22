@@ -12,7 +12,10 @@ by invite code instead of the public list.
 2. Send that line to your friend (Discord, WhatsApp, whatever).
 3. Your friend starts the game with FasterMP loaded, opens the **F9**
    console and types the `connect <invite-code>` line.
-4. They land on your server. Same for every friend; one code works for
+4. The first time, they need a name: F8, **Settings › General › Change
+   name** (or `name <name>` in F9), 3-16 letters or digits. Without one the
+   server refuses the join and says why.
+5. They land on your server. Same for every friend; one code works for
    everyone you send it to.
 
 Notes:

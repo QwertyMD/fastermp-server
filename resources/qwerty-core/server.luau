@@ -5,27 +5,33 @@ local SERVER_NAME = "Qwerty's FasterMP"
 local RULES = {
 	"1. Free roam only. Story mode joins are kicked.",
 	"2. No cheating, exploits or god mode.",
-	"3. Bank heists: /heist. Loot splits equally among survivors who escape.",
-	"4. Respect other players. Admin decision is final.",
+	"3. Respect other players. Admin decision is final.",
 }
 
-on("player_joined", function(p)
-	net.emit(p.id, "qwerty-core:welcome", "Welcome to " .. SERVER_NAME .. ", " .. p.name .. "!")
+-- The game asks once its scripts run: anything sent earlier would be lost.
+net.limit("qwerty-core:ready", 4, 10000)
+net.on("qwerty-core:ready", function(source)
+	local p = player(source)
+	if not p then return end
+	-- Only new players are asked; the stock `save` resource brings the
+	-- character of a returning player back.
+	local chosen = p.key and store.get("chosen:" .. p.key)
+	net.emit(source, "qwerty-core:welcome", "Welcome to " .. SERVER_NAME .. ", " .. p.name .. "!", not chosen)
+end)
+
+net.limit("qwerty-core:chosen", 4, 10000)
+net.on("qwerty-core:chosen", function(source)
+	local p = player(source)
+	if p and p.key then store.set("chosen:" .. p.key, true) end
 end)
 
 register_command("serverinfo", function(source)
-	if source == 0 then
-		return print(SERVER_NAME .. ": private FasterMP server. Commands: /serverinfo, /serverrules")
-	end
-	notice(source, SERVER_NAME .. ": private server for friends. Commands: /serverinfo, /serverrules")
+	local text = SERVER_NAME .. ": free roam and bank heists. /character, /heist, /serverrules"
+	if source == 0 then print(text) else notice(source, text) end
 end, { help = "show server info" })
 
 register_command("serverrules", function(source)
 	for _, rule in ipairs(RULES) do
-		if source == 0 then
-			print(rule)
-		else
-			notice(source, rule)
-		end
+		if source == 0 then print(rule) else notice(source, rule) end
 	end
 end, { help = "show server rules" })

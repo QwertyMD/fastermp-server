@@ -6,7 +6,7 @@
 #
 # Fresh server warning: empty_world skips installing bundled default
 # resources. Run start.bat once with the generated default server.toml first,
-# stop the server, then copy this file and resources/heist + qwerty-core in.
+# stop the server, then run the installer in scripts/.
 
 # "home" = this network only. "friends" = invite code, not publicly listed.
 # "everyone" = public server list. Personal server: friends, far friends join
@@ -16,16 +16,14 @@ open_port = true
 bind = "0.0.0.0:30120"
 max_players = 16
 
-# FasterMP Online economy: wallet, cash/bank, jobs, garage, levels.
-# The heist resource pays equal shares through Online. One economy only.
-optional = ["online"]
-
 # Everyone plays on this server's FasterMP build; other builds switch to it.
 same_build = true
 old_builds = "warn"
 
-first_join = false
-welcome = "Welcome, {name}! Free roam only. /heist for bank heists, /serverrules for rules."
+# Every player picks a unique name (3-16 letters or digits) before joining.
+# It shows over their head and in chat, and stays theirs.
+first_join = true
+welcome = "Welcome, {name}! /character to change your look, /heist to rob a bank."
 name_filter = false
 anticheat = "log"
 
@@ -48,23 +46,14 @@ resources = "resources"
 key = "sixm-server.key"
 
 [empty_world_parts]
-# Turn the living-world parts back on for Online money and heists.
-hide_cash = false
+# Parts not named here stay on: no cash on screen, no ATMs, no shops, no story
+# systems, and bank doors are unlocked. These are given back to the game:
 hide_map_icons = false
-hide_map_tabs = true
-hide_story_feeds = true
 block_weapon_wheel = false
 block_phone = false
-block_shops = false
-unlimited_stamina = false
-disable_focus = true
-unlock_doors = false
-block_atms = false
-block_rentals = true
-block_car_storage = false
 block_lockon = false
-block_world_systems = false
-block_personal_vehicles = true
+block_car_storage = false
+unlimited_stamina = false
 
 [fluxer]
 required = false
@@ -95,7 +84,7 @@ server_name = "Qwerty's FasterMP"
 
 [list]
 name = "Qwerty's FasterMP"
-description = "Private free-roam server for friends. Co-op bank heists."
+description = "Private free roam with friends. Rob banks together."
 tags = ["friends", "heist", "freeroam"]
 story = false
 # icon = "icon.png"

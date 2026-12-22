@@ -1,5 +1,5 @@
-description = "Co-op bank heists with equal loot split, free-roam only"
-version = "1.0.0"
+description = "Simple bank heists, free-roam only, no money"
+version = "2.0.0"
 autostart = true
 server_scripts = ["config.luau", "server.luau"]
 client_scripts = ["config.luau", "client.luau"]

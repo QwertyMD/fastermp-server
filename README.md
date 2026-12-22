@@ -1,9 +1,8 @@
 # Qwerty's FasterMP server
 
-FasterMP server configuration and custom resources: free-roam-only
-play, the FasterMP Online economy, and a co-op bank-heist game mode inspired
-by GTA V heists. This repo is public; the game server itself stays
-private-by-invite (`who = "friends"`).
+A small private free-roam server: pick a name, pick a character, get a
+pistol, rob banks with friends. No money. This repo is public; the game
+server itself stays private-by-invite (`who = "friends"`).
 
 Upstream: https://github.com/traidy2222/FasterMP
 
@@ -13,42 +12,34 @@ program itself comes from upstream releases and updates separately.
 
 ## What you get
 
-- **Private friends server** — `who = "friends"`: not on the public list,
-  friends join with an invite code from anywhere. See
-  [docs/REMOTE_PLAY.md](docs/REMOTE_PLAY.md).
-- **Free roam only** — `empty_world = true` in `server.toml` (custom
-  gamemode world: story feeds and map tabs hidden, while shops, ATMs,
-  cash display, phone, weapon wheel, world systems and lock-on are turned
-  back on via `[empty_world_parts]`), and the heist resource itself kicks
-  story-mode joins; players rejoin in Free Roam.
-- **Online economy** — `optional = ["online"]`: persistent cash/bank
-  (BuckMe), jobs, garage and levels from FasterMP's own game mode. Heist
-  payouts land in each player's bank account.
-- **Co-op bank heists** — `resources/heist`: lobby with invites and ready
-  checks (max 4), auto-assigned roles (hacker, gunman, driver, lookout),
-  breach timer at the vault, a loot pot that grows while you hold the bank,
-  wanted level and police response, an escape leg, and an equal split among
-  the crew members who survive and escape. See
-  [docs/HEIST.md](docs/HEIST.md).
-- **Server basics** — `resources/qwerty-core`: welcome notice, `/serverinfo`,
-  `/serverrules`.
+- **Name** — `first_join = true`: FasterMP asks each player for a unique
+  name before they join. It shows over their head and in chat.
+- **Character** — new players choose one of eight on a page when they first
+  join. `/character` opens it again. FasterMP's stock `save` resource brings
+  the character back at the next join.
+- **Pistol** — everyone carries one, with 60 rounds and a refill when it runs
+  dry. The server hands out no other weapon.
+- **Free roam only** — story-mode joins are kicked.
+- **Bank heists** — press E at a bank, crack the vault, grab the loot,
+  escape. See [docs/HEIST.md](docs/HEIST.md).
+- **No money** — no economy and no payouts; the game's cash display, ATMs
+  and shops are switched off.
 
-Banks are marked by an admin in game with `/heistbank`, because upstream
-publishes no verified bank coordinates. You choose real bank/store locations
-on the map yourself; nothing here invents coordinates.
+An admin marks the banks in game with `/heistbank`, because upstream
+publishes no bank coordinates.
 
 ## Layout
 
 ```text
-server.toml                    visibility, world, economy, access, listing
-resources/heist/               co-op bank heists (free-roam enforcement too)
-resources/qwerty-core/         welcome notice + /serverinfo + /serverrules
-docs/HEIST.md                  heist design, commands, admin bank setup
+server.toml                    visibility, world, names, access, listing
+resources/heist/               bank heists (free-roam enforcement too)
+resources/qwerty-core/         welcome, character page, /serverinfo, /serverrules
+resources/weapons/             the pistol; replaces the stock `weapons` resource
+docs/HEIST.md                  how a heist works, admin bank setup
 docs/REMOTE_PLAY.md            playing with friends on other networks
 scripts/install.ps1            install into an existing server folder (Windows)
 scripts/install.sh             install into an existing server folder (Linux/macOS)
-tests/README.md                manual test checklist
-.gitignore                     keeps identity keys and runtime data out of git
+tests/                         offline harness and manual test checklist
 ```
 
 ## Install into an existing server
@@ -92,18 +83,17 @@ The installer:
   pass `-Force` / `--force` to override;
 - makes a timestamped backup inside the target folder
   (`.fastermp-backup-YYYYMMDD-HHMMSS/`) of the `server.toml` and the
-  `resources/heist` / `resources/qwerty-core` folders it replaces;
-- copies this repo's `server.toml`, `resources/heist` and
-  `resources/qwerty-core` into the target;
+  resource folders it replaces, the stock `weapons` among them;
+- copies this repo's `server.toml` and its three resources into the target;
 - never touches `sixm-server.key`, `sixm-server.cert`, `admins.txt`,
-  bans, or any stock resource (`chat`, `car`, `voice`, ...).
+  bans, or any other stock resource (`chat`, `car`, `voice`, ...).
 
 After installing:
 
 1. Start the server (`start.bat`, or `./sixm-server` on Linux).
 2. In the server console, confirm the resources loaded: `resources`.
    If a folder was added while the server was already running, use
-   `refresh`, then `start heist` and `start qwerty-core`.
+   `refresh`, then `start` each one.
 3. Join once yourself in **Free Roam** (F8 server list for local play, or
    the invite flow in [docs/REMOTE_PLAY.md](docs/REMOTE_PLAY.md)).
 4. Make yourself admin from the server console:
@@ -115,11 +105,10 @@ After installing:
    ```
 
    Use your own player number from `players`, not always `#1`.
-5. Mark your first bank in game (admin): stand at the bank entrance and
-   follow [docs/HEIST.md](docs/HEIST.md#admin-marking-a-bank).
-6. Start a heist: `/heist banks`, `/heist create <bank>`,
-   `/heist invite <id>`, everyone `/heist ready`, leader `/heist start`
-   at the bank entrance.
+5. Mark a bank (admin): stand at its entrance and type
+   `/heistbank create <name>`, then stand at the vault or counter and type
+   `/heistbank vault <name>`.
+6. Press E at the entrance to rob it.
 
 ## Customize
 
@@ -135,7 +124,9 @@ Edit, then restart the server unless noted otherwise.
 | Traffic, pedestrians, police | `traffic`, `people`, `ambient`, `cops`, `wanted`, `max_wanted` |
 | Admin tag | `[admin_tag]` |
 | F9 console tool access | `[console]` (`"all"`, `"admin"`, `"off"`) |
-| Heist tuning (timers, loot, cooldowns) | `resources/heist/config.luau`, then `restart heist` |
+| Characters to choose from | `resources/qwerty-core/characters.luau`, then `restart qwerty-core` |
+| Pistol rounds | `resources/weapons/client.luau`, then `restart weapons` |
+| Heist timers, distances, stars | `resources/heist/config.luau`, then `restart heist` |
 | Rules text, server info | `resources/qwerty-core/server.luau`, then `restart qwerty-core` |
 | Turn a stock resource off | `autostart = false` in that resource's `resource.toml` |
 
@@ -159,7 +150,7 @@ people play.
 ## Never commit
 
 `sixm-server.key`, `sixm-server.cert`, `admins.txt`, `permissions.txt`,
-`bans.json`, `whitelist*.json`, the character-name registry, resource
+`bans.json`, `whitelist*.json`, the character-name registry (back it up), resource
 `store.json` files, databases, logs, or the server binary. `.gitignore`
 covers these; check `git status` before every commit anyway. Back up the
 `.key` and `.cert` separately — they are the server's identity, and the
@@ -167,10 +158,10 @@ invite code stays the same only while you keep them.
 
 ## Testing status
 
-Config and scripts are written against upstream docs, but bank interiors,
-guard behaviour and animations still need in-game testing on a real server
-with at least two players. Work through [tests/README.md](tests/README.md)
-before treating a heist as proven.
+`python3 tests/run_heist_harness.py` checks the scripts offline against a
+mock of the FasterMP API. Nothing has been played in the game yet: it needs a
+run on a real server with at least two players. Work through [tests/README.md](tests/README.md)
+before inviting everyone.
 
 ## Upstream docs
 

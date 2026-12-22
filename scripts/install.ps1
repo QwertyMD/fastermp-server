@@ -3,13 +3,13 @@
 Install this repo's FasterMP server customization into an existing server folder.
 
 .DESCRIPTION
-Copies server.toml, resources\heist and resources\qwerty-core from this repo
+Copies server.toml and resources\heist, qwerty-core and weapons from this repo
 into the target FasterMP server folder. Anything replaced is first moved/copied
 into a timestamped backup folder inside the target:
   .fastermp-backup-YYYYMMDD-HHMMSS\
 
-Never touches sixm-server.key, sixm-server.cert, admins.txt, bans, or any
-stock resource. Refuses to run unless the target looks like a FasterMP server
+weapons takes the place of the stock resource of that name. Never touches
+sixm-server.key, sixm-server.cert, admins.txt, bans, or other stock resources. Refuses to run unless the target looks like a FasterMP server
 folder (sixm-server.exe, sixm-server, start.bat or server.toml present),
 unless -Force is given.
 
@@ -30,7 +30,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 
 # --- Validate source -------------------------------------------------------
 $sourceToml = Join-Path $repoRoot 'server.toml'
-$sourceResources = @('heist', 'qwerty-core') | ForEach-Object {
+$sourceResources = @('heist', 'qwerty-core', 'weapons') | ForEach-Object {
     Join-Path $repoRoot (Join-Path 'resources' $_)
 }
 foreach ($path in @($sourceToml) + $sourceResources) {
@@ -81,7 +81,7 @@ if (Test-Path -LiteralPath $targetToml) {
     Copy-Item -LiteralPath $targetToml -Destination (Join-Path $backupRoot 'server.toml')
     $backedUp += 'server.toml'
 }
-foreach ($name in @('heist', 'qwerty-core')) {
+foreach ($name in @('heist', 'qwerty-core', 'weapons')) {
     $existing = Join-Path $targetResourcesDir $name
     if (Test-Path -LiteralPath $existing) {
         New-Item -ItemType Directory -Force -Path $backupResources | Out-Null
@@ -116,13 +116,14 @@ Write-Host "Installed into: $targetRoot"
 Write-Host "  server.toml"
 Write-Host "  resources\heist"
 Write-Host "  resources\qwerty-core"
+Write-Host "  resources\weapons"
 if ($backedUp.Count -gt 0) {
     Write-Host "Backed up replaced files to: $backupRoot"
     foreach ($item in $backedUp) { Write-Host "  $item" }
 } else {
     Write-Host "Nothing replaced; no backup needed."
 }
-Write-Host "Untouched: sixm-server.key, sixm-server.cert, admins.txt, bans, stock resources."
+Write-Host "Untouched: sixm-server.key, sixm-server.cert, admins.txt, bans, other stock resources."
 if (-not (Test-Path -LiteralPath (Join-Path $targetResourcesDir 'chat'))) {
     Write-Host ""
     Write-Host "WARNING: no stock resources found (resources\chat missing)."
@@ -135,9 +136,9 @@ if (-not (Test-Path -LiteralPath (Join-Path $targetResourcesDir 'chat'))) {
 Write-Host ""
 Write-Host "Next steps:"
 Write-Host "  1. Start the server (start.bat, or sixm-server.exe) in $targetRoot"
-Write-Host "  2. In the server console: resources   (heist + qwerty-core should be running)"
-Write-Host "     Added while it was already running? refresh, then: start heist / start qwerty-core"
+Write-Host "  2. In the server console: resources   (heist, qwerty-core and weapons should be running)"
+Write-Host "     Added while it was already running? refresh, then start each one"
 Write-Host "  3. Join once yourself in Free Roam, then in the console: players, admin add #<your id>"
-Write-Host "  4. Mark a bank in game: /heistbank create medium <name> at the entrance, /heistbank vault <name> inside"
+Write-Host "  4. Mark a bank in game: /heistbank create <name> at the entrance, /heistbank vault <name> inside"
 Write-Host "  5. Invite friends: type invite in the console, send them the connect line (docs\REMOTE_PLAY.md)"
-Write-Host "  6. Heist: /heist banks, /heist create <bank>, /heist invite <id>, /heist ready, /heist start"
+Write-Host "  6. Heist: press E at the bank entrance; friends press E there to join"
