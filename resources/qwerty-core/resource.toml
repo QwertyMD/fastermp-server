@@ -1,7 +1,7 @@
-description = "Welcome, character choice, server info and rules"
-version = "2.0.0"
+description = "Welcome, character choice, health and weapon HUD, server info and rules"
+version = "3.1.0"
 autostart = true
 server_scripts = ["characters.luau", "server.luau"]
-client_scripts = ["characters.luau", "client.luau"]
+client_scripts = ["characters.luau", "client_hud.luau", "client.luau"]
 ui_page = "ui/index.html"
-files = ["ui/index.html", "ui/main.css", "ui/main.js"]
+files = ["ui/index.html", "ui/theme.css", "ui/main.css", "ui/pad.js", "ui/main.js", "ui/redhat.woff2"]

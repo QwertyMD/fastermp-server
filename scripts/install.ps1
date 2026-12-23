@@ -112,6 +112,18 @@ foreach ($source in $sourceResources) {
     Copy-Item -LiteralPath $source -Destination $targetResourcesDir -Recurse -Force
 }
 
+# What the scripts saved (marked banks, who chose a character) lives in the
+# resource folders: bring it along.
+foreach ($name in @('heist', 'qwerty-core')) {
+    foreach ($file in @('store.json', 'kvp.json')) {
+        $saved = Join-Path (Join-Path $backupResources $name) $file
+        if (Test-Path -LiteralPath $saved) {
+            Copy-Item -LiteralPath $saved -Destination (Join-Path (Join-Path $targetResourcesDir $name) $file)
+            Write-Host "Kept saved data: resources\$name\$file"
+        }
+    }
+}
+
 Write-Host "Installed into: $targetRoot"
 Write-Host "  server.toml"
 Write-Host "  resources\heist"
@@ -139,6 +151,6 @@ Write-Host "  1. Start the server (start.bat, or sixm-server.exe) in $targetRoot
 Write-Host "  2. In the server console: resources   (heist, qwerty-core and weapons should be running)"
 Write-Host "     Added while it was already running? refresh, then start each one"
 Write-Host "  3. Join once yourself in Free Roam, then in the console: players, admin add #<your id>"
-Write-Host "  4. Mark a bank in game: /heistbank create <name> at the entrance, /heistbank vault <name> inside"
+Write-Host "  4. Mark a bank in game: stand at its front door, type /heistadmin (docs/HEIST.md)"
 Write-Host "  5. Invite friends: type invite in the console, send them the connect line (docs\REMOTE_PLAY.md)"
-Write-Host "  6. Heist: press E at the bank entrance; friends press E there to join"
+Write-Host "  6. Heist: F3 (LB + D-pad left) opens the planning board; friends join your crew there"

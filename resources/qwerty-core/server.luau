@@ -8,6 +8,17 @@ local RULES = {
 	"3. Respect other players. Admin decision is final.",
 }
 
+-- Stock resources that only add menus and markers here. They are stopped when
+-- the server starts; nothing is deleted. Take a name off this list to keep it,
+-- or type `start peds` in the console to get it back until the next start.
+-- peds: the F3 menu that gives anyone any car, character or weapon. Its key
+-- opens the planning board instead.
+local QUIET = { "peds", "anime", "crews", "events", "race", "sprint" }
+
+set_timeout(3000, function()
+	for _, name in ipairs(QUIET) do execute("stop " .. name) end
+end)
+
 -- The game asks once its scripts run: anything sent earlier would be lost.
 net.limit("qwerty-core:ready", 4, 10000)
 net.on("qwerty-core:ready", function(source)
@@ -16,7 +27,7 @@ net.on("qwerty-core:ready", function(source)
 	-- Only new players are asked; the stock `save` resource brings the
 	-- character of a returning player back.
 	local chosen = p.key and store.get("chosen:" .. p.key)
-	net.emit(source, "qwerty-core:welcome", "Welcome to " .. SERVER_NAME .. ", " .. p.name .. "!", not chosen)
+	net.emit(source, "qwerty-core:welcome", { server = SERVER_NAME, name = p.name }, not chosen)
 end)
 
 net.limit("qwerty-core:chosen", 4, 10000)
@@ -26,7 +37,7 @@ net.on("qwerty-core:chosen", function(source)
 end)
 
 register_command("serverinfo", function(source)
-	local text = SERVER_NAME .. ": free roam and bank heists. /character, /heist, /serverrules"
+	local text = SERVER_NAME .. ": free roam and heists. F3 or LB + D-pad left opens the planning board."
 	if source == 0 then print(text) else notice(source, text) end
 end, { help = "show server info" })
 

@@ -1,58 +1,80 @@
-html, body {
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: #fff;
-  overflow: hidden;
-}
+/* The HUD during a job, messages and the result. Nothing here has a box unless
+   it has to be read in a hurry. */
+#hud, #mood, #crew { text-shadow: 0 0 0.15rem rgba(0, 0, 0, 0.55), 0 0.1rem 0.9rem rgba(0, 0, 0, 0.55); }
+/* A shade without an edge, so white reads against a bright sky too. */
+#hud::before { content: ""; position: fixed; z-index: -1; left: 0; top: 0; width: 62rem; height: 46rem; background: radial-gradient(closest-side at 0 0, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.45) 30%, rgba(0, 0, 0, 0.2) 60%, rgba(0, 0, 0, 0.06) 82%, transparent); background: radial-gradient(100% 100% at 0 0, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.42) 30%, rgba(0, 0, 0, 0.18) 58%, rgba(0, 0, 0, 0.05) 82%, transparent); }
+#hud { position: absolute; left: 3rem; top: 2.6rem; width: 23rem; }
+#cash { display: flex; justify-content: space-between; align-items: flex-end; }
+#cash p:last-child { text-align: right; }
+#cash b { display: block; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+#cash span { color: rgba(255, 255, 255, 0.8); }
+#taken { font-size: 3.4rem; }
+#left { font-size: 1.6rem; }
+#split { height: 2px; background: rgba(255, 255, 255, 0.32); margin: 0.7rem 0 1.7rem; }
+#split i { display: block; height: 4px; translate: 0 -1px; width: 0; border-radius: 2px; background: var(--dusk); transition: width 0.3s linear; }
+#objective { font-size: 1.4rem; font-weight: 600; line-height: 1.25; }
+#detail { color: rgba(255, 255, 255, 0.8); }
+#vault { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.5rem; }
+#vault div { flex: 1; height: 2px; background: rgba(255, 255, 255, 0.32); }
+#vault i { display: block; height: 4px; translate: 0 -1px; border-radius: 2px; background: var(--white); transition: width 0.3s linear; }
+#vault span { font-weight: 700; }
+#vault.paused { color: var(--red); }
+#vault.paused i { background: var(--red); }
+#crew { margin-top: 1.5rem; display: grid; gap: 0.2rem; }
+#crew li { display: flex; justify-content: space-between; }
 
-#hud {
-  position: fixed;
-  top: 4vh;
-  right: 3vw;
-  width: min(380px, 42vw);
-  padding: 14px 16px;
-  background: rgba(8, 12, 18, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-left: 5px solid #f5c542;
-  border-radius: 10px;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
-}
+#mood { position: absolute; left: 50%; top: 3rem; translate: -50% 0; width: 26rem; text-align: center; }
+#mood div { height: 2px; width: 13rem; margin: 0 auto 0.7rem; background: rgba(255, 255, 255, 0.32); box-shadow: 0 0 0.9rem rgba(0, 0, 0, 0.5); }
+#mood i { display: block; height: 4px; translate: 0 -1px; border-radius: 2px; width: 0; margin: auto; background: var(--white); transition: width 0.3s linear, background 0.3s; }
+#mood.hot i { background: var(--red); }
+#mood p { font-weight: 600; }
+#call { position: absolute; left: 50%; top: 2.2rem; translate: -50% 0; display: flex; align-items: center; gap: 1.1rem; padding: 0.6rem 2rem 0.6rem 0.6rem; background: rgba(0, 0, 0, 0.82); border-radius: 99px; animation: arrive 0.35s var(--ease); }
+#call-left { width: 3.4rem; height: 3.4rem; display: grid; place-items: center; border-radius: 50%; background: var(--red); color: #000; font-size: 1.7rem; font-weight: 700; }
+#call span { display: block; line-height: 1.35; }
+#call-text { font-weight: 700; }
+#call-help { color: var(--soft); }
+@keyframes arrive { from { opacity: 0; transform: translateY(-0.8rem); } }
 
-#title {
-  font-size: 13px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #f5c542;
-  font-weight: 700;
-}
+#prompts { position: absolute; left: 50%; bottom: 7rem; translate: -50% 0; display: flex; gap: 0.7rem; }
+#prompts li { display: flex; align-items: center; gap: 0.8rem; background: rgba(0, 0, 0, 0.74); padding: 0.4rem 1.5rem 0.4rem 0.4rem; border-radius: 99px; font-size: 1.125rem; font-weight: 600; white-space: nowrap; }
+#prompts li.note { padding: 0.7rem 1.5rem; font-weight: 500; }
+#prompts .key { position: relative; width: 3rem; height: 3rem; display: grid; place-items: center; }
+#prompts .ring { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke-width: 3; stroke: rgba(255, 255, 255, 0.28); }
+#prompts .ring .run { stroke: var(--white); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+#prompts li.held .ring .run { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset linear var(--hold); }
+#prompts li.stream.held .ring .run { transition: none; stroke: var(--dusk); }
+#prompts kbd { box-shadow: none; font-size: 1.125rem; }
 
-#objective {
-  margin-top: 4px;
-  font-size: 26px;
-  line-height: 1.1;
-  font-weight: 800;
-}
+#feed { position: absolute; z-index: 2; right: 3rem; bottom: 12rem; width: 24rem; display: grid; gap: 0.4rem; justify-items: end; }
+#feed li { background: rgba(0, 0, 0, 0.72); border-radius: 1.3rem; padding: 0.55rem 1.2rem 0.55rem 1rem; display: flex; gap: 0.75rem; animation: slide 0.4s var(--ease); transition: opacity 0.4s; }
+#feed li::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; margin-top: 0.5rem; border-radius: 50%; background: var(--white); }
+#feed li.good::before { background: var(--dusk); }
+#feed li.bad::before, #feed li.warn::before { background: var(--red); }
+#feed li.out { opacity: 0; }
+@keyframes slide { from { opacity: 0; transform: translateX(1.5rem); } }
+#news { position: absolute; right: 3rem; top: 3rem; width: 24rem; background: rgba(0, 0, 0, 0.72); border-radius: 1.3rem; padding: 1.1rem 1.4rem 1.2rem; animation: slide 0.5s var(--ease); }
+#news b { font-weight: 700; }
+#news p { color: rgba(255, 255, 255, 0.8); }
+#news.radio b { color: var(--red); }
+#news.tip b { color: var(--dusk); }
+#skip { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; animation: hold 2.8s both; }
+@keyframes hold { 0%, 15% { opacity: 0; } 30%, 80% { opacity: 1; } 100% { opacity: 0; } }
 
-#detail {
-  margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.35;
-  color: rgba(255, 255, 255, 0.86);
-}
+/* The sky over the city: sunset by day, deep blue by night. The board shows
+   the time the crew planned for, the result how it went. */
+.sky { background: rgba(0, 0, 0, 0.955); }
+.sky::before, .sky::after { content: ""; position: absolute; z-index: -1; inset: 0; transition: opacity 0.9s; pointer-events: none; }
+.sky::before { background: radial-gradient(95% 62% at 30% 112%, rgba(255, 150, 84, 0.82), rgba(255, 84, 112, 0.5) 30%, rgba(170, 50, 150, 0.22) 60%, transparent); }
+.sky::after { background: radial-gradient(95% 62% at 30% 112%, rgba(84, 140, 255, 0.72), rgba(58, 74, 225, 0.42) 32%, rgba(56, 34, 150, 0.2) 62%, transparent); opacity: 0; }
+.sky.night::before { opacity: 0; }
+.sky.night::after { opacity: 1; }
 
-#timer {
-  margin-top: 10px;
-  font-size: 22px;
-  font-weight: 700;
-  color: #ffb86b;
-}
-
-#crew {
-  margin-top: 8px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.78);
-  overflow-wrap: anywhere;
-}
+#result { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8rem 2rem; }
+#result > * { animation: rise 0.7s var(--ease) both; }
+#result-name { font-size: 1.6rem; }
+#result-money { font-size: 11rem; letter-spacing: -0.05em; margin: 0.4rem 0 1.4rem -0.05em; }
+#result-line { font-size: 1.3rem; color: rgba(255, 255, 255, 0.8); }
+#result dl { display: flex; gap: 4.5rem; margin: 4.5rem 0; }
+#result dt { color: rgba(255, 255, 255, 0.8); }
+#result dd { font-size: 2.1rem; letter-spacing: -0.02em; line-height: 1.2; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.2rem); } }

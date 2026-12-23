@@ -116,6 +116,16 @@ mkdir -p "$target_root/resources"
 cp -R "$repo_root/resources/heist" "$target_root/resources/heist"
 cp -R "$repo_root/resources/qwerty-core" "$target_root/resources/qwerty-core"
 cp -R "$repo_root/resources/weapons" "$target_root/resources/weapons"
+# What the scripts saved (marked banks, who chose a character) lives in the
+# resource folders: bring it along.
+for name in heist qwerty-core; do
+    for file in store.json kvp.json; do
+        if [ -e "$backup_root/resources/$name/$file" ]; then
+            cp -p "$backup_root/resources/$name/$file" "$target_root/resources/$name/$file"
+            echo "Kept saved data: resources/$name/$file"
+        fi
+    done
+done
 
 echo "Installed into: $target_root"
 echo "  server.toml"
@@ -146,6 +156,6 @@ echo "  1. Start the server (./sixm-server, or start.bat on Windows) in $target_
 echo "  2. In the server console: resources   (heist, qwerty-core and weapons should be running)"
 echo "     Added while it was already running? refresh, then start each one"
 echo "  3. Join once yourself in Free Roam, then in the console: players, admin add #<your id>"
-echo "  4. Mark a bank in game: /heistbank create <name> at the entrance, /heistbank vault <name> inside"
+echo "  4. Mark a bank in game: stand at its front door, type /heistadmin (docs/HEIST.md)"
 echo "  5. Invite friends: type invite in the console, send them the connect line (docs/REMOTE_PLAY.md)"
-echo "  6. Heist: press E at the bank entrance; friends press E there to join"
+echo "  6. Heist: F3 (LB + D-pad left) opens the planning board; friends join your crew there"

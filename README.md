@@ -1,8 +1,8 @@
 # Qwerty's FasterMP server
 
-A small private free-roam server: pick a name, pick a character, get a
-pistol, rob banks with friends. No money. This repo is public; the game
-server itself stays private-by-invite (`who = "friends"`).
+A small private free-roam server: pick a name, choose who you are, and rob
+banks with friends, quietly or not. No money to manage. This repo is public;
+the game server itself stays private-by-invite (`who = "friends"`).
 
 Upstream: https://github.com/traidy2222/FasterMP
 
@@ -12,28 +12,35 @@ program itself comes from upstream releases and updates separately.
 
 ## What you get
 
-- **Name** — `first_join = true`: FasterMP asks each player for a unique
-  name before they join. It shows over their head and in chat.
-- **Character** — new players choose one of eight on a page when they first
-  join. `/character` opens it again. FasterMP's stock `save` resource brings
-  the character back at the next join.
-- **Pistol** — everyone carries one, with 60 rounds and a refill when it runs
-  dry. The server hands out no other weapon.
-- **Free roam only** — story-mode joins are kicked.
-- **Bank heists** — press E at a bank, crack the vault, grab the loot,
-  escape. See [docs/HEIST.md](docs/HEIST.md).
-- **No money** — no economy and no payouts; the game's cash display, ATMs
-  and shops are switched off.
+- **Heists that go the way you play them.** Scout a bank, plan it on a board,
+  do prep jobs, then go in quiet, in uniform or loud. Staff, guards, alarms
+  and the vault are different each time. See [docs/HEIST.md](docs/HEIST.md).
+- **Police only when somebody calls them.** A teller, a customer, an alarm or
+  a passer-by. Stop the call and nobody comes.
+- **Store robberies** without a plan: walk in and aim at the clerk.
+- **Name and character.** FasterMP asks for a unique name. The characters then
+  stand around you in the game and you pick the one you see. `/character`
+  opens it again.
+- **Our own HUD**: health, weapon, stars and the job, hidden when there is
+  nothing to show.
+- **Planning board on F3** (LB + D-pad left), also as the app "Crew" in the
+  game's phone.
+- **Keyboard and controller** everywhere: every screen can be used with either,
+  and shows the buttons of the one in your hands.
+- **A city that talks**: police radio, news after a big job, tips about cash
+  deliveries.
+- **One pistol each**, refilled when it runs dry. Free roam only.
+- **No money**: what you take is the score of that job. No wallet, no shops.
 
-An admin marks the banks in game with `/heistbank`, because upstream
-publishes no bank coordinates.
+An admin marks the banks and stores in the game with `/heistadmin`, because
+upstream publishes no coordinates.
 
 ## Layout
 
 ```text
 server.toml                    visibility, world, names, access, listing
-resources/heist/               bank heists (free-roam enforcement too)
-resources/qwerty-core/         welcome, character page, /serverinfo, /serverrules
+resources/heist/               heists, stores, planning board (free-roam enforcement too)
+resources/qwerty-core/         welcome, characters, health and weapon HUD, rules
 resources/weapons/             the pistol; replaces the stock `weapons` resource
 docs/HEIST.md                  how a heist works, admin bank setup
 docs/REMOTE_PLAY.md            playing with friends on other networks
@@ -84,7 +91,8 @@ The installer:
 - makes a timestamped backup inside the target folder
   (`.fastermp-backup-YYYYMMDD-HHMMSS/`) of the `server.toml` and the
   resource folders it replaces, the stock `weapons` among them;
-- copies this repo's `server.toml` and its three resources into the target;
+- copies this repo's `server.toml` and its three resources into the target,
+  and keeps what they saved (`store.json`: your marked banks);
 - never touches `sixm-server.key`, `sixm-server.cert`, `admins.txt`,
   bans, or any other stock resource (`chat`, `car`, `voice`, ...).
 
@@ -105,10 +113,10 @@ After installing:
    ```
 
    Use your own player number from `players`, not always `#1`.
-5. Mark a bank (admin): stand at its entrance and type
-   `/heistbank create <name>`, then stand at the vault or counter and type
-   `/heistbank vault <name>`.
-6. Press E at the entrance to rob it.
+5. Mark a bank (admin): stand at its front door and type `/heistadmin`. The
+   panel lists every spot it needs; see [docs/HEIST.md](docs/HEIST.md).
+   Banks marked with the first version keep their door and vault.
+6. Press F3 (LB + D-pad left) for the planning board.
 
 ## Customize
 
@@ -126,9 +134,10 @@ Edit, then restart the server unless noted otherwise.
 | F9 console tool access | `[console]` (`"all"`, `"admin"`, `"off"`) |
 | Characters to choose from | `resources/qwerty-core/characters.luau`, then `restart qwerty-core` |
 | Pistol rounds | `resources/weapons/client.luau`, then `restart weapons` |
-| Heist timers, distances, stars | `resources/heist/config.luau`, then `restart heist` |
+| Heist times, money, stars, guards | `resources/heist/config.luau`, then `restart heist` |
 | Rules text, server info | `resources/qwerty-core/server.luau`, then `restart qwerty-core` |
-| Turn a stock resource off | `autostart = false` in that resource's `resource.toml` |
+| Stock menus that are switched off (F3 menu, races, crews, ...) | `QUIET` in `resources/qwerty-core/server.luau` |
+| Turn another stock resource off | `autostart = false` in that resource's `resource.toml` |
 
 Runtime console changes, no restart: `who friends`, `invite`, `players`,
 `time 18:30`, `weather rain`, `ambient off`, `traffic 0.5`, `people 0.8`,
@@ -159,8 +168,9 @@ invite code stays the same only while you keep them.
 ## Testing status
 
 `python3 tests/run_heist_harness.py` checks the scripts offline against a
-mock of the FasterMP API. Nothing has been played in the game yet: it needs a
-run on a real server with at least two players. Work through [tests/README.md](tests/README.md)
+mock of the FasterMP API. This version has not been played in the game yet, and
+it uses some parts of FasterMP that upstream marks as not checked in the game
+(guards that fight, reading doors, photos of the screen). Work through [tests/README.md](tests/README.md)
 before inviting everyone.
 
 ## Upstream docs

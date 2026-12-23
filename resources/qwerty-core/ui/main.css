@@ -1,60 +1,36 @@
-html, body {
-  margin: 0;
-  height: 100%;
-  background: transparent;
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: #fff;
-  overflow: hidden;
-}
+/* Health, weapon and stars, bottom right */
+#vitals { position: absolute; z-index: 1; right: 3rem; bottom: 2.6rem; width: 14rem; text-shadow: 0 0 0.15rem rgba(0, 0, 0, 0.55), 0 0.1rem 0.9rem rgba(0, 0, 0, 0.55); transition: opacity 0.6s; }
+#vitals::before { content: ""; position: fixed; z-index: -1; right: 0; bottom: 0; width: 40rem; height: 24rem; background: radial-gradient(100% 100% at 100% 100%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.36) 30%, rgba(0, 0, 0, 0.15) 58%, rgba(0, 0, 0, 0.04) 82%, transparent); }
+#vitals.away { display: none; }
+#stars { display: flex; justify-content: flex-end; gap: 0.3rem; margin-bottom: 0.6rem; }
+#stars svg { width: 1.4rem; height: 1.4rem; fill: rgba(255, 255, 255, 0.3); }
+#stars svg.on { fill: var(--white); }
+#stars svg.new { animation: star 0.5s var(--ease); }
+@keyframes star { from { transform: scale(2); opacity: 0; } }
+#weapon { display: flex; justify-content: flex-end; align-items: baseline; gap: 0.8rem; margin-bottom: 0.5rem; transition: opacity 0.35s; }
+#rounds { font-size: 2.4rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+#health, #armour { background: rgba(255, 255, 255, 0.32); height: 2px; }
+#health i, #armour i { display: block; height: 4px; translate: 0 -1px; border-radius: 2px; margin-left: auto; background: var(--white); transition: width 0.25s var(--ease); }
+#armour { margin-bottom: 0.55rem; }
+#armour i { background: var(--dusk); }
+#health.low i { background: var(--red); }
+#weapon.rest, #vitals.rest { opacity: 0; }
 
-[hidden] { display: none !important; }
+#welcome { position: absolute; left: 5rem; bottom: 6rem; animation: title 6s both; }
+#welcome::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: 34rem; background: linear-gradient(0deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.42) 35%, rgba(0, 0, 0, 0.14) 70%, transparent); }
+#welcome h1 { font-size: 7rem; letter-spacing: -0.05em; margin-left: -0.05em; }
+#welcome p { font-size: 1.4rem; margin-top: 0.9rem; }
+@keyframes title { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
 
-#panel {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(720px, 90vw);
-  box-sizing: border-box;
-  padding: 28px;
-  background: rgba(8, 12, 18, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-top: 5px solid #f5c542;
-  border-radius: 10px;
-}
-
-h1 { margin: 0; font-size: 28px; }
-p { margin: 6px 0 20px; color: rgba(255, 255, 255, 0.8); overflow-wrap: anywhere; }
-#player { color: #f5c542; }
-
-#characters {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-button {
-  font: inherit;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-button:hover, button:focus-visible {
-  border-color: #f5c542;
-  background: rgba(245, 197, 66, 0.16);
-  outline: none;
-}
-
-#characters button { padding: 22px 8px; font-size: 18px; font-weight: 700; }
-#characters small {
-  display: block;
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-#later { margin-top: 20px; padding: 8px 18px; font-size: 14px; }
+/* Who you are. The people stand in the game, above their names. */
+#studio { position: absolute; z-index: 2; inset: auto 0 0; padding: 16rem 5rem 3.4rem; background: linear-gradient(0deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.72) 30%, rgba(0, 0, 0, 0.3) 66%, transparent); }
+#studio.plain { inset: 0; padding-top: 34vh; background: rgba(0, 0, 0, 0.93); }
+#people { gap: 3rem; margin-bottom: 2.2rem; }
+#people b { font-size: 5.4rem; letter-spacing: -0.05em; line-height: 1.1; }
+#people span { font-size: 1.25rem; padding-left: 0.3rem; opacity: 0; transition: opacity 0.25s; }
+#people [aria-selected="true"] span { opacity: 0.8; }
+#actions { display: flex; align-items: center; gap: 2.4rem; }
+#actions .pill { font-size: 1.1875rem; padding-inline: 2.6rem; }
+html:not([data-input="mouse"]) #actions .pill { display: none; }
+html[data-input="mouse"] #actions .hints span:nth-child(2) { display: none; }
+#actions .hints { min-height: 3.4rem; color: rgba(255, 255, 255, 0.85); }

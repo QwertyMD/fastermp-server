@@ -1,7 +1,7 @@
-description = "Simple bank heists, free-roam only, no money"
-version = "2.0.0"
+description = "Bank and store heists: scouting, planning, guards, witnesses. Free roam only, no money"
+version = "3.1.0"
 autostart = true
-server_scripts = ["config.luau", "server.luau"]
-client_scripts = ["config.luau", "client.luau"]
+server_scripts = ["config.luau", "server_places.luau", "server_crew.luau", "server_job.luau", "server_admin.luau", "server.luau"]
+client_scripts = ["config.luau", "client_input.luau", "client_people.luau", "client_phone.luau", "client.luau"]
 ui_page = "ui/index.html"
-files = ["ui/index.html", "ui/main.css", "ui/main.js"]
+files = ["ui/index.html", "ui/theme.css", "ui/main.css", "ui/board.css", "ui/pad.js", "ui/main.js", "ui/board.js", "ui/sound.js", "ui/redhat.woff2"]

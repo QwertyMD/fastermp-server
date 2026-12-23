@@ -23,12 +23,14 @@ old_builds = "warn"
 # Every player picks a unique name (3-16 letters or digits) before joining.
 # It shows over their head and in chat, and stays theirs.
 first_join = true
-welcome = "Welcome, {name}! /character to change your look, /heist to rob a bank."
+welcome = "Welcome, {name}! F3 or LB + D-pad left opens the planning board."
 name_filter = false
 anticheat = "log"
 
 # World.
 time = "12:00"
+# 2000 ms a game minute: a day takes 48 minutes. Banks close from 20:00 to
+# 06:00, and a crew that plans for the night moves the clock (heist/config.luau).
 minute_ms = 2000
 weather = "cycle"
 ambient = true
@@ -61,9 +63,10 @@ trust = []
 
 [console]
 # F9 tool families: "all", "admin" or "off".
-cars = "all"
-people = "all"
-moves = "all"
+# "admin": players use what is in the world, admins keep the tools.
+cars = "admin"
+people = "admin"
+moves = "admin"
 code = "admin"
 tests = "admin"
 

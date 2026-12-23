@@ -1,12 +1,45 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Heist HUD</title>
+<title>Heist</title>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="main.css">
-<main id="hud" hidden>
-  <div id="title"></div>
-  <div id="objective"></div>
-  <div id="detail"></div>
-  <div id="timer"></div>
-  <div id="crew"></div>
-</main>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<section id="hud" hidden aria-live="off">
+  <div id="cash">
+    <p><b id="taken" class="num"></b><span>Taken</span></p>
+    <p><b id="left" class="num"></b><span id="where"></span></p>
+  </div>
+  <div id="split"><i></i></div>
+  <p id="objective"></p>
+  <p id="detail"></p>
+  <div id="vault" hidden><div><i></i></div><span class="num"></span></div>
+  <ul id="crew"></ul>
+</section>
+
+<section id="mood" hidden><div><i id="mood-bar"></i></div><p id="mood-text"></p></section>
+<section id="call" hidden><b id="call-left" class="num"></b><p><span id="call-text"></span><span id="call-help"></span></p></section>
+
+<ul id="prompts"></ul>
+<ul id="feed"></ul>
+<section id="news" hidden><b id="news-title"></b><p id="news-text"></p></section>
+<p id="skip" class="big" hidden></p>
+
+<main id="board" hidden></main>
+
+<section id="result" hidden role="dialog" aria-labelledby="result-money">
+  <p id="result-name"></p>
+  <h1 id="result-money" class="num"></h1>
+  <p id="result-line"></p>
+  <dl id="result-list"></dl>
+  <div data-row><button id="result-close" class="pill">Continue</button></div>
+</section>
+<script src="pad.js"></script>
+<script src="sound.js"></script>
 <script src="main.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
